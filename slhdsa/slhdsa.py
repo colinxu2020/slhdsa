@@ -127,9 +127,7 @@ class PublicKey:
     @classmethod
     def from_pkcs(cls, filename: str) -> "PublicKey":
         with open(filename, 'r') as fp:
-            pubkey = [i[:-1] for i in fp]
-        while pubkey[-1] == '':
-            del pubkey[-1]
+            pubkey = fp.read().rstrip('\n').split('\n')
         if pubkey[0] != '-----BEGIN PUBLIC KEY-----' or pubkey[-1] != '-----END PUBLIC KEY-----':
             raise ValueError("Invalid PKCS Key")
         structure = PublicKeyInfo.loads(b64decode((''.join(pubkey[1:-1])).encode()))
@@ -232,9 +230,7 @@ class SecretKey:
     @classmethod
     def from_pkcs(cls, filename: str) -> "SecretKey":
         with open(filename, 'r') as fp:
-            privkey = [i[:-1] for i in fp]
-        while privkey[-1] == '':
-            del privkey[-1]
+            privkey = fp.read().rstrip('\n').split('\n')
         if privkey[0] != '-----BEGIN PRIVATE KEY-----' or privkey[-1] != '-----END PRIVATE KEY-----':
             raise ValueError("Invalid PKCS Key")
         structure = PrivateKeyInfo.loads(b64decode((''.join(privkey[1:-1])).encode()))
